@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ST PortFolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #04060b;
+    --bg-2: #070b16;
+    --ink: #f4ecd8;        /* warm parchment white */
+    --ink-dim: #b9b2a2;
+    --gold: #6bd5f5;       /* Gargantua accretion */
+    --gold-hot: #8ae6ff;
+    --gold-deep: #2f86b8;
+    --rule: rgba(107, 213, 245,0.18);
+  }
+  html,body{ background: var(--bg); color: var(--ink); }
+  body{
+    font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "ss01","ss02","cv11";
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .mono{ font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* ——— Cosmic background stack ——— */
+  .cosmos{
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(107, 213, 245,0.06), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 85% 100%, rgba(80,120,200,0.08), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 10% 80%, rgba(180,120,60,0.05), transparent 60%),
+      linear-gradient(180deg, #04060b 0%, #070a14 50%, #04060b 100%);
+  }
+  /* nebula grain */
+  .grain{
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    opacity: 0.35; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.83  0 0 0 0 0.96  0 0 0 0.18 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  /* Tesseract grid */
+  .tess{
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(107, 213, 245,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(107, 213, 245,0.045) 1px, transparent 1px);
+    background-size: 64px 64px, 64px 64px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  }
+  /* starfield canvas sits above gradients */
+  #stars{ position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  /* vignette */
+  .vignette{
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.75) 100%);
+  }
+  main, header, footer{ position: relative; z-index: 10; }
+
+  /* ——— Type ——— */
+  .display{ font-weight: 300; letter-spacing: -0.03em; }
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.32em;
+    font-size: 11px; color: var(--gold);
+  }
+  .gold{ color: var(--gold); }
+  .hairline{ background: linear-gradient(90deg, transparent, var(--rule), transparent); height:1px; }
+  .v-hairline{ background: linear-gradient(180deg, transparent, var(--rule), transparent); width:1px; }
+
+  /* ——— Glass surface ——— */
+  .glass{
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.012));
+    border: 1px solid rgba(107, 213, 245,0.14);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    border-radius: 2px;
+    position: relative;
+  }
+  .glass::before{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background: linear-gradient(180deg, rgba(107, 213, 245,0.08), transparent 30%);
+    mix-blend-mode: screen;
+  }
+  /* corner ticks */
+  .tick{ position:absolute; width:10px; height:10px; border: 1px solid var(--gold); opacity:0.55; }
+  .tick.tl{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+  .tick.tr{ top:-1px; right:-1px; border-left:none; border-bottom:none; }
+  .tick.bl{ bottom:-1px; left:-1px; border-right:none; border-top:none; }
+  .tick.br{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+
+  /* ——— Black hole (Gargantua) ——— */
+  .gargantua{
+    position: relative;
+    width: clamp(220px, 32vw, 360px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    filter: drop-shadow(0 0 60px rgba(107, 213, 245,0.22));
+  }
+  .gargantua .core{
+    position:absolute; inset: 22%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #000 55%, rgba(0,0,0,0.6) 70%, transparent 75%);
+    box-shadow: inset 0 0 40px #000, 0 0 30px rgba(0,0,0,0.8);
+  }
+  .gargantua .ring{
+    position:absolute; inset:0; border-radius:50%;
+    background:
+      conic-gradient(from 0deg,
+        rgba(107, 213, 245,0) 0deg,
+        rgba(107, 213, 245,0.9) 40deg,
+        rgba(138, 230, 255,1) 80deg,
+        rgba(107, 213, 245,0.7) 140deg,
+        rgba(47, 134, 184,0.3) 200deg,
+        rgba(107, 213, 245,0.9) 260deg,
+        rgba(138, 230, 255,1) 320deg,
+        rgba(107, 213, 245,0) 360deg);
+    mask: radial-gradient(circle, transparent 38%, #000 42%, #000 50%, transparent 56%);
+    -webkit-mask: radial-gradient(circle, transparent 38%, #000 42%, #000 50%, transparent 56%);
+    animation: spin 28s linear infinite;
+    filter: blur(0.6px);
+  }
+  .gargantua .ring.r2{
+    transform: rotateX(72deg) scale(1.35, 0.55);
+    opacity: 0.85;
+    mask: radial-gradient(circle, transparent 30%, #000 36%, #000 56%, transparent 62%);
+    -webkit-mask: radial-gradient(circle, transparent 30%, #000 36%, #000 56%, transparent 62%);
+    animation-duration: 36s;
+    animation-direction: reverse;
+    filter: blur(1px);
+  }
+  .gargantua .ring.r3{
+    transform: rotateX(72deg) scale(1.55, 0.62);
+    opacity: 0.4;
+    mask: radial-gradient(circle, transparent 36%, #000 40%, #000 52%, transparent 58%);
+    -webkit-mask: radial-gradient(circle, transparent 36%, #000 40%, #000 52%, transparent 58%);
+    filter: blur(2px);
+  }
+  .gargantua .lens{
+    position:absolute; inset: 26%;
+    border-radius: 50%;
+    border: 1px solid rgba(107, 213, 245,0.35);
+    box-shadow: 0 0 60px 6px rgba(107, 213, 245,0.18), inset 0 0 40px rgba(107, 213, 245,0.12);
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .gargantua .ring.r2,
+  .gargantua .ring.r3{ animation-name: spinflat; }
+  @keyframes spinflat{
+    from{ transform: rotateX(72deg) scale(var(--sx,1.35), var(--sy,0.55)) rotateZ(0deg);}
+    to{   transform: rotateX(72deg) scale(var(--sx,1.35), var(--sy,0.55)) rotateZ(360deg);}
+  }
+
+  /* float */
+  @keyframes float{
+    0%,100%{ transform: translateY(0); }
+    50%   { transform: translateY(-10px); }
+  }
+  .float-slow{ animation: float 9s ease-in-out infinite; }
+  .float-slower{ animation: float 14s ease-in-out infinite; }
+
+  /* ——— Glow on hover ——— */
+  .glow{
+    transition: box-shadow .35s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+  }
+  .glow:hover{
+    color: var(--gold-hot);
+    border-color: rgba(107, 213, 245,0.55);
+    box-shadow:
+      0 0 0 1px rgba(107, 213, 245,0.35),
+      0 0 24px rgba(107, 213, 245,0.25),
+      0 0 60px rgba(107, 213, 245,0.15);
+  }
+
+  /* nav top */
+  .topnav a{ position:relative; }
+  .topnav a::after{
+    content:""; position:absolute; left:50%; right:50%; bottom:-6px; height:1px;
+    background: var(--gold); transition: left .3s, right .3s, box-shadow .3s;
+  }
+  .topnav a:hover::after{ left:0; right:0; box-shadow: 0 0 10px var(--gold); }
+
+  /* timeline */
+  .tl-rail{
+    position:absolute; top:0; bottom:0; left: 22px;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(107, 213, 245,0.5) 8%, rgba(107, 213, 245,0.5) 92%, transparent);
+  }
+  @media (min-width: 768px){
+    .tl-rail{ left: 50%; transform: translateX(-0.5px); }
+  }
+  .tl-node{
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle, #8ae6ff 0%, #6bd5f5 35%, rgba(107, 213, 245,0.0) 70%);
+    box-shadow: 0 0 18px rgba(107, 213, 245,0.7), 0 0 4px #fff inset;
+  }
+  .tl-node.dim{
+    background: radial-gradient(circle, #2f86b8 0%, rgba(47, 134, 184,0.3) 60%, transparent 80%);
+    box-shadow: 0 0 8px rgba(47, 134, 184,0.5);
+  }
+  .tl-trace{
+    position:absolute; height:1px; top:50%;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity: 0.5;
+  }
+
+  /* scanline subtle */
+  .scan::after{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(255,255,255,0.012) 3px 4px);
+    mix-blend-mode: overlay;
+  }
+
+  /* HUD readouts */
+  .hud-row{ display:flex; justify-content: space-between; gap: 1rem; }
+  .hud-row + .hud-row{ margin-top: 0.4rem; }
+  .hud-row .k{ color: var(--ink-dim); }
+  .hud-row .v{ color: var(--gold); }
+
+  /* ——— Sticky site header ——— */
+  #sitehead{
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(180deg, rgba(4,6,11,0.55), rgba(4,6,11,0.0));
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+    transition: background .35s ease, backdrop-filter .35s ease, padding .25s ease, border-color .35s ease;
+  }
+  #sitehead.scrolled{
+    background: rgba(4,6,11,0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(14px) saturate(130%);
+    border-bottom: 1px solid rgba(107,213,245,0.16);
+  }
+  #sitehead.scrolled .head-hairline{ opacity: 0; }
+  /* Smooth anchor offset so sticky header doesn't cover section titles */
+  html{ scroll-behavior: smooth; }
+  section[id]{ scroll-margin-top: 96px; }
+
+  /* hamburger */
+  .hamb{
+    width: 38px; height: 38px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border: 1px solid rgba(107,213,245,0.30);
+    background: radial-gradient(circle at 30% 30%, rgba(107,213,245,0.08), rgba(107,213,245,0.01));
+    color: var(--gold);
+    transition: color .25s ease, border-color .25s ease, box-shadow .35s ease;
+    position: relative;
+  }
+  .hamb:hover{ border-color: rgba(107,213,245,0.6); box-shadow: 0 0 18px rgba(107,213,245,0.28); }
+  .hamb .bars{ position: relative; width: 18px; height: 12px; }
+  .hamb .bars span{
+    position:absolute; left:0; right:0; height:1px; background: currentColor;
+    transition: transform .35s ease, opacity .25s ease, top .35s ease;
+  }
+  .hamb .bars span:nth-child(1){ top: 0; }
+  .hamb .bars span:nth-child(2){ top: 5px; }
+  .hamb .bars span:nth-child(3){ top: 10px; }
+  .hamb[aria-expanded="true"] .bars span:nth-child(1){ top: 5px; transform: rotate(45deg); }
+  .hamb[aria-expanded="true"] .bars span:nth-child(2){ opacity: 0; }
+  .hamb[aria-expanded="true"] .bars span:nth-child(3){ top: 5px; transform: rotate(-45deg); }
+
+  /* mobile dropdown */
+  #mobilenav{
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height .4s ease, opacity .3s ease, margin .3s ease;
+  }
+  #mobilenav.open{
+    max-height: 480px;
+    opacity: 1;
+  }
+  #mobilenav a{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 4px;
+    border-bottom: 1px solid rgba(107,213,245,0.08);
+    transition: color .2s ease, padding .25s ease;
+  }
+  #mobilenav a:hover, #mobilenav a:focus{ color: var(--gold); padding-left: 10px; }
+  #mobilenav a .num{ color: var(--gold); }
+  #mobilenav a .arrow{ color: var(--ink-dim); opacity: .5; }
+  .panel-btn{
+    display:flex; align-items:center; gap: 14px;
+    padding: 18px 20px;
+    border: 1px solid rgba(107, 213, 245,0.18);
+    background: linear-gradient(180deg, rgba(107, 213, 245,0.04), rgba(107, 213, 245,0.01));
+    position: relative;
+  }
+  .panel-btn .led{
+    width:8px; height:8px; border-radius:50%; background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+    animation: blink 2.4s ease-in-out infinite;
+  }
+  .panel-btn .ico{
+    width: 38px; height: 38px; flex: 0 0 38px;
+    display:inline-flex; align-items:center; justify-content:center;
+    color: var(--gold);
+    border: 1px solid rgba(107, 213, 245, 0.30);
+    background: radial-gradient(circle at 30% 30%, rgba(107,213,245,0.10), rgba(107,213,245,0.02));
+    box-shadow: 0 0 0 1px rgba(107,213,245,0.05), inset 0 0 12px rgba(107,213,245,0.08);
+    transition: color .25s ease, border-color .25s ease, box-shadow .35s ease, transform .25s ease;
+    position: relative;
+  }
+  .panel-btn .ico svg{ width: 18px; height: 18px; display:block; }
+  .panel-btn .ico img{
+    width: 20px; height: 20px; display:block;
+    /* normalize any source colour (black png / black svg / white svg) to ink white */
+    filter: brightness(0) invert(1);
+    opacity: .92;
+    transition: opacity .25s ease, filter .35s ease;
+  }
+  .panel-btn:hover .ico img{
+    opacity: 1;
+    filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(107,213,245,0.55));
+  }
+  .panel-btn .ico::after{
+    content:""; position:absolute; right:-3px; top:-3px;
+    width:6px; height:6px; border-radius:50%;
+    background: var(--gold); box-shadow: 0 0 8px var(--gold);
+    animation: blink 2.4s ease-in-out infinite;
+  }
+  .panel-btn:hover .ico{
+    color: var(--gold-hot);
+    border-color: rgba(107, 213, 245, 0.65);
+    box-shadow: 0 0 0 1px rgba(107,213,245,0.35), 0 0 18px rgba(107,213,245,0.30), inset 0 0 14px rgba(107,213,245,0.18);
+  }
+  @keyframes blink{
+    0%,100%{ opacity:1;}
+    50%{ opacity:.35;}
+  }
+
+  /* selection */
+  ::selection{ background: rgba(107, 213, 245,0.35); color: #fff; }
+
+  /* reduce motion */
+  @media (prefers-reduced-motion: reduce){
+    .float-slow,.float-slower,.gargantua .ring,.panel-btn .led,.panel-btn .ico::after{ animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- background layers -->
+<div class="cosmos"></div>
+<div class="tess"></div>
+<canvas id="stars"></canvas>
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<!-- ——— TOP HUD ——— -->
+<header id="sitehead" class="px-5 sm:px-10 pt-6 pb-4">
+  <div class="flex items-center justify-between text-[11px] mono uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--gold)] shrink-0" style="box-shadow:0 0 8px var(--gold)"></span>
+      <span class="truncate">endurance · log 0xST</span>
+    </div>
+    <nav class="topnav hidden md:flex items-center gap-8">
+      <a href="#hero" class="hover:text-[var(--gold)] transition-colors">00 · Origin</a>
+      <a href="#experience" class="hover:text-[var(--gold)] transition-colors">01 · Experience</a>
+      <a href="#education" class="hover:text-[var(--gold)] transition-colors">02 · Education</a>
+      <a href="#work" class="hover:text-[var(--gold)] transition-colors">03 · Work</a>
+      <a href="#contact" class="hover:text-[var(--gold)] transition-colors">04 · Signal</a>
+    </nav>
+    <div class="hidden md:block"><span id="clock">--:--:-- UTC</span></div>
+
+    <!-- mobile hamburger -->
+    <button id="hamb" class="hamb md:hidden" aria-label="open menu" aria-expanded="false" aria-controls="mobilenav">
+      <span class="bars"><span></span><span></span><span></span></span>
+    </button>
+  </div>
+  <div class="hairline head-hairline mt-5 transition-opacity duration-300"></div>
+
+  <!-- mobile dropdown -->
+  <div id="mobilenav" class="md:hidden mono uppercase tracking-[0.28em] text-[12px] text-[var(--ink-dim)]">
+    <nav class="pt-2 pb-1">
+      <a href="#hero"><span><span class="num">00</span> · Origin</span><span class="arrow">→</span></a>
+      <a href="#experience"><span><span class="num">01</span> · Experience</span><span class="arrow">→</span></a>
+      <a href="#education"><span><span class="num">02</span> · Education</span><span class="arrow">→</span></a>
+      <a href="#work"><span><span class="num">03</span> · Work</span><span class="arrow">→</span></a>
+      <a href="#contact"><span><span class="num">04</span> · Signal</span><span class="arrow">→</span></a>
+      <div class="flex items-center justify-between pt-4 pb-1 text-[10px] tracking-[0.32em]">
+        <span class="text-[var(--ink-dim)]">▌ uplink</span>
+        <span class="text-[var(--gold)]" id="clock-m">--:--:-- UTC</span>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- ——— HERO ——— -->
+<section id="hero" class="relative min-h-[92vh] px-5 sm:px-10 pt-16 sm:pt-24 pb-24 flex items-center">
+  <div class="max-w-7xl mx-auto w-full grid md:grid-cols-12 gap-10 items-center">
+    <!-- left: title -->
+    <div class="md:col-span-7">
+      <div class="eyebrow mb-6">// Mission Profile — Subject S.T.</div>
+
+      <h1 class="display text-[clamp(2.6rem,7vw,5.6rem)] leading-[0.95]">
+        Sirichon
+        <span class="block italic font-light text-[var(--gold)]" style="text-shadow: 0 0 30px rgba(107, 213, 245,0.35); color: rgb(107, 213, 245)">Thurata</span>
+      </h1>
+
+      <p class="mt-8 max-w-xl text-[15px] sm:text-base text-[var(--ink-dim)] leading-relaxed">
+        Computer Engineering student navigating the gravity well of code,
+        circuitry, and curiosity. Currently plotting a course from
+        <span class="text-[var(--ink)]">classroom</span> to
+        <span class="text-[var(--ink)]">crew bay</span> —
+        somewhere between the lecture hall and the next horizon.
+      </p>
+
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="#experience" class="glow group inline-flex items-center gap-3 px-6 py-3 border border-[rgba(107, 213, 245,0.35)] mono uppercase tracking-[0.24em] text-[11px] text-[var(--ink)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" style="box-shadow:0 0 8px var(--gold)"></span>
+          Engage trajectory
+          <span class="opacity-60 group-hover:translate-x-1 transition-transform">→</span>
+        </a>
+        <a href="#contact" class="glow inline-flex items-center gap-3 px-6 py-3 border border-[rgba(255,255,255,0.08)] mono uppercase tracking-[0.24em] text-[11px] text-[var(--ink-dim)]">
+          Open Comms
+        </a>
+      </div>
+
+      <!-- HUD block -->
+      <div class="glass mt-12 p-5 max-w-md scan">
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+        <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--gold)] mb-3">▌ vessel readout</div>
+        <div class="hud-row"><span class="k mono text-[12px]">designation</span><span class="v mono text-[12px]">CE_STUDENT</span></div>
+        <div class="hud-row"><span class="k mono text-[12px]">homeport</span><span class="v mono text-[12px]">KMITL · BKK</span></div>
+        <div class="hud-row"><span class="k mono text-[12px]">status</span><span class="v mono text-[12px]" id="hudstatus">▌ in transit</span></div>
+        <div class="hud-row"><span class="k mono text-[12px]">heading</span><span class="v mono text-[12px]">SOFTWARE × HARDWARE</span></div>
+      </div>
+    </div>
+
+    <!-- right: gargantua -->
+    <div class="md:col-span-5 flex justify-center md:justify-end">
+      <div class="relative">
+        <div class="gargantua float-slower">
+          <div class="ring r3"></div>
+          <div class="ring r2"></div>
+          <div class="ring"></div>
+          <div class="lens"></div>
+          <div class="core"></div>
+        </div>
+        <!-- orbiting tag -->
+        <div class="absolute -bottom-4 -right-2 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+          <span class="gold">▌</span> gargantua · 100m M☉
+        </div>
+        <div class="absolute -top-2 -left-2 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">⌖ OBS · 0014.27</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- scroll cue -->
+  <div class="absolute left-1/2 -translate-x-1/2 bottom-6 flex flex-col items-center gap-2 text-[var(--ink-dim)]">
+    <div class="mono text-[10px] uppercase tracking-[0.32em]">descend</div>
+    <div class="v-hairline h-10"></div>
+  </div>
+</section>
+
+<!-- ——— EXPERIENCE ——— -->
+<section id="experience" class="relative px-5 sm:px-10 py-24">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-baseline justify-between mb-3">
+      <div class="eyebrow">01 · mission log</div>
+      <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] hidden sm:block">field assignments</div>
+    </div>
+    <h2 class="display text-[clamp(2rem,5vw,3.5rem)] leading-tight max-w-3xl">
+      Experience — <span class="italic text-[var(--gold)]">crews flown</span>, signals sent.
+    </h2>
+    <div class="hairline mt-10"></div>
+
+    <!-- timeline -->
+    <div class="relative mt-12">
+      <div class="tl-rail"></div>
+
+      <!-- Entry: 2026 Intern -->
+      <div class="relative grid md:grid-cols-2 gap-6 md:gap-16 mb-14 md:mb-20">
+        <div class="hidden md:block md:text-right md:pr-16 pt-6">
+          <div class="mono text-[var(--gold)] text-sm tracking-[0.2em]">2026</div>
+          <div class="mono text-[10px] uppercase tracking-[0.3em] text-[var(--ink-dim)] mt-1">station · pholx</div>
+        </div>
+        <div class="relative pl-14 md:pl-16">
+          <div class="absolute left-[15px] md:left-[-7px] top-7 tl-node"></div>
+          <div class="md:hidden mono text-[var(--gold)] text-xs tracking-[0.2em] mb-2">2026</div>
+          <div class="glass p-6 glow">
+            <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">▶ upcoming · internship</div>
+            <h3 class="display text-2xl mt-3">Intern — PHOLX&nbsp;CO.,&nbsp;LTD.</h3>
+            <p class="text-sm text-[var(--ink-dim)] mt-3 leading-relaxed">
+              Incoming assignment at a tech startup — working across server infrastructure,
+              cloud environments, VPN systems, and software development.
+              Deploying into a fast-moving crew with real systems at stake.
+            </p>
+            <div class="mt-4 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] flex flex-wrap gap-x-4 gap-y-1">
+              <span><span class="gold">▌</span> server</span>
+              <span><span class="gold">▌</span> cloud</span>
+              <span><span class="gold">▌</span> vpn</span>
+              <span><span class="gold">▌</span> software dev</span>
+              <span><span class="gold">▌</span> startup</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entry: 2024 TA -->
+      <div class="relative grid md:grid-cols-2 gap-6 md:gap-16">
+        <div class="relative md:order-2 pl-14 md:pl-16">
+          <div class="absolute left-[15px] md:left-[-7px] top-7 tl-node"></div>
+          <div class="md:hidden mono text-[var(--gold)] text-xs tracking-[0.2em] mb-2">2024</div>
+          <div class="glass p-6 glow">
+            <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">◐ teaching assistant</div>
+            <h3 class="display text-2xl mt-3">TA — Eastern College of Technology (E.&nbsp;Tech)</h3>
+            <p class="text-sm text-[var(--ink-dim)] mt-3 leading-relaxed">
+              Managed the computer lab, installed and maintained software, resolved technical issues,
+              and supported instructors in delivering hands-on lessons —
+              bridging the gap between broken hardware and curious minds.
+            </p>
+          </div>
+        </div>
+        <div class="hidden md:block md:order-1 md:pl-16 pt-6">
+          <div class="mono text-[var(--gold)] text-sm tracking-[0.2em]">2024</div>
+          <div class="mono text-[10px] uppercase tracking-[0.3em] text-[var(--ink-dim)] mt-1">station · e. tech</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— EDUCATION ——— -->
+<section id="education" class="relative px-5 sm:px-10 py-24">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-baseline justify-between mb-3">
+      <div class="eyebrow">02 · navigation path</div>
+      <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] hidden sm:block">trajectory across years</div>
+    </div>
+    <h2 class="display text-[clamp(2rem,5vw,3.5rem)] leading-tight max-w-3xl">
+      Education — a course plotted through <span class="italic text-[var(--gold)]">time</span>.
+    </h2>
+    <div class="hairline mt-10"></div>
+
+    <!-- timeline -->
+    <div class="relative mt-12">
+      <div class="tl-rail"></div>
+
+      <!-- Entry: 2025 Present · KMITL -->
+      <div class="relative grid md:grid-cols-2 gap-6 md:gap-16 mb-14 md:mb-20">
+        <div class="hidden md:block md:text-right md:pr-16 pt-6">
+          <div class="mono text-[var(--gold)] text-sm tracking-[0.2em]">2025 — present</div>
+          <div class="mono text-[10px] uppercase tracking-[0.3em] text-[var(--ink-dim)] mt-1">orbit · kmitl</div>
+        </div>
+        <div class="relative pl-14 md:pl-16">
+          <div class="absolute left-[15px] md:left-[-7px] top-7 tl-node"></div>
+          <div class="md:hidden mono text-[var(--gold)] text-xs tracking-[0.2em] mb-2">2025 — present</div>
+          <div class="glass p-6 glow">
+            <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">◉ current orbit · university</div>
+            <h3 class="display text-2xl mt-3">King Mongkut's Institute of Technology Ladkrabang</h3>
+            <p class="text-sm text-[var(--ink-dim)] mt-3 leading-relaxed">
+              Bachelor — Computer Engineering. Decoding signals from
+              algorithms, embedded systems, and the occasional 3&nbsp;a.m. compiler error.
+            </p>
+            <div class="mt-4 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] flex gap-4">
+              <span><span class="gold">▌</span> bkk</span>
+              <span><span class="gold">▌</span> b.eng</span>
+              <span><span class="gold">▌</span> active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entry: 2022-2023 · ปวส. -->
+      <div class="relative grid md:grid-cols-2 gap-6 md:gap-16 mb-14 md:mb-20">
+        <div class="relative md:order-2 pl-14 md:pl-16">
+          <div class="absolute left-[15px] md:left-[-7px] top-7 tl-node"></div>
+          <div class="md:hidden mono text-[var(--gold)] text-xs tracking-[0.2em] mb-2">2022 — 2023</div>
+          <div class="glass p-6 glow">
+            <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">◐ higher vocational · diploma</div>
+            <h3 class="display text-2xl mt-3">Eastern College of Technology (E.&nbsp;Tech)</h3>
+            <p class="text-sm text-[var(--ink-dim)] mt-3 leading-relaxed">
+              Higher Vocational Diploma in Computer Software Development &amp; Information Technology —
+              the first serious orbit around software engineering and the systems that actually run.
+            </p>
+            <div class="mt-4 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] flex flex-wrap gap-x-4 gap-y-1">
+              <span><span class="gold">▌</span> chonburi</span>
+              <span><span class="gold">▌</span> software dev</span>
+              <span><span class="gold">▌</span> diploma</span>
+            </div>
+          </div>
+        </div>
+        <div class="hidden md:block md:order-1 md:pl-16 pt-6">
+          <div class="mono text-[var(--gold)] text-sm tracking-[0.2em]">2022 — 2023</div>
+          <div class="mono text-[10px] uppercase tracking-[0.3em] text-[var(--ink-dim)] mt-1">higher vocational</div>
+        </div>
+      </div>
+
+      <!-- Entry: 2019-2021 · ปวช. -->
+      <div class="relative grid md:grid-cols-2 gap-6 md:gap-16 mb-14 md:mb-20">
+        <div class="hidden md:block md:text-right md:pr-16 pt-6">
+          <div class="mono text-[var(--gold)] text-sm tracking-[0.2em]">2019 — 2021</div>
+          <div class="mono text-[10px] uppercase tracking-[0.3em] text-[var(--ink-dim)] mt-1">vocational · cert.</div>
+        </div>
+        <div class="relative pl-14 md:pl-16">
+          <div class="absolute left-[15px] md:left-[-7px] top-7 tl-node"></div>
+          <div class="md:hidden mono text-[var(--gold)] text-xs tracking-[0.2em] mb-2">2019 — 2021</div>
+          <div class="glass p-6 glow">
+            <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">○ vocational · certificate</div>
+            <h3 class="display text-2xl mt-3">Eastern College of Technology (E.&nbsp;Tech)</h3>
+            <p class="text-sm text-[var(--ink-dim)] mt-3 leading-relaxed">
+              Vocational Certificate in Business Computing — learned the essential instruments
+              of the trade: Microsoft Office, Adobe, statistics, flowcharts, database,
+              and introductory programming. The first tools that mapped a foundation.
+            </p>
+            <div class="mt-4 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] flex flex-wrap gap-x-4 gap-y-1">
+              <span><span class="gold">▌</span> chonburi</span>
+              <span><span class="gold">▌</span> business computer</span>
+              <span><span class="gold">▌</span> certificate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entry: 2016-2018 · Sukkhabot -->
+      <div class="relative grid md:grid-cols-2 gap-6 md:gap-16 mb-14 md:mb-20">
+        <div class="relative md:order-2 pl-14 md:pl-16">
+          <div class="absolute left-[15px] md:left-[-7px] top-7 tl-node dim"></div>
+          <div class="md:hidden mono text-[var(--ink-dim)] text-xs tracking-[0.2em] mb-2">2016 — 2018</div>
+          <div class="glass p-6 glow">
+            <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--ink-dim)]">○ secondary mission</div>
+            <h3 class="display text-2xl mt-3">Chonburi "Sukkhabot" School</h3>
+            <p class="text-sm text-[var(--ink-dim)] mt-3 leading-relaxed">
+              Secondary school in Chonburi — years of broad learning across core subjects,
+              with no fixed destination yet in sight. The direction came later;
+              the curiosity started here.
+            </p>
+          </div>
+        </div>
+        <div class="hidden md:block md:order-1 md:pl-16 pt-6">
+          <div class="mono text-[var(--ink-dim)] text-sm tracking-[0.2em]">2016 — 2018</div>
+          <div class="mono text-[10px] uppercase tracking-[0.3em] text-[var(--ink-dim)] mt-1">secondary</div>
+        </div>
+      </div>
+
+      <!-- Entry: 2010-2015 · Anuban -->
+      <div class="relative grid md:grid-cols-2 gap-6 md:gap-16">
+        <div class="hidden md:block md:text-right md:pr-16 pt-6">
+          <div class="mono text-[var(--ink-dim)] text-sm tracking-[0.2em]">2010 — 2015</div>
+          <div class="mono text-[10px] uppercase tracking-[0.3em] text-[var(--ink-dim)] mt-1">origin</div>
+        </div>
+        <div class="relative pl-14 md:pl-16">
+          <div class="absolute left-[15px] md:left-[-7px] top-7 tl-node dim"></div>
+          <div class="md:hidden mono text-[var(--ink-dim)] text-xs tracking-[0.2em] mb-2">2010 — 2015</div>
+          <div class="glass p-6 glow">
+            <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--ink-dim)]">○ launch pad</div>
+            <h3 class="display text-2xl mt-3">Anuban Wat Utapao School</h3>
+            <p class="text-sm text-[var(--ink-dim)] mt-3 leading-relaxed">
+              Origin point. T-minus everything. Where the first spark caught.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— WORK / PROJECTS ——— -->
+<section id="work" class="relative px-5 sm:px-10 py-24">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-baseline justify-between mb-3">
+      <div class="eyebrow">03 · payload manifest</div>
+      <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] hidden sm:block">awaiting upload</div>
+    </div>
+    <h2 class="display text-[clamp(2rem,5vw,3.5rem)] leading-tight max-w-3xl">
+      Projects — <span class="italic text-[var(--gold)]">data inbound.</span>
+    </h2>
+    <p class="text-[var(--ink-dim)] mt-4 max-w-xl text-sm">
+      Three docking bays reserved for future cargo. Each slot will hold a project,
+      experiment, or signal worth transmitting.
+    </p>
+    <div class="hairline mt-10"></div>
+
+    <div class="grid md:grid-cols-3 gap-5 mt-12">
+      <!-- Card 1 -->
+      <a href="https://github.com/teyt0eyz" target="_blank" rel="noopener" class="glass p-6 h-72 flex flex-col justify-between glow scan">
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+        <div>
+          <div class="flex items-center justify-between">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">bay · 01</div>
+            <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">empty</div>
+          </div>
+          <h3 class="display text-2xl mt-5 leading-tight">Awaiting<br/>Payload</h3>
+        </div>
+        <div>
+          <div class="hairline mb-3"></div>
+          <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+            <span>// github</span>
+            <span class="gold">↗ view</span>
+          </div>
+        </div>
+      </a>
+      <!-- Card 2 -->
+      <a href="https://github.com/teyt0eyz" target="_blank" rel="noopener" class="glass p-6 h-72 flex flex-col justify-between glow scan">
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+        <div>
+          <div class="flex items-center justify-between">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">bay · 02</div>
+            <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">empty</div>
+          </div>
+          <h3 class="display text-2xl mt-5 leading-tight">Standby<br/>for Signal</h3>
+        </div>
+        <div>
+          <div class="hairline mb-3"></div>
+          <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+            <span>// github</span>
+            <span class="gold">↗ view</span>
+          </div>
+        </div>
+      </a>
+      <!-- Card 3 -->
+      <a href="https://github.com/teyt0eyz" target="_blank" rel="noopener" class="glass p-6 h-72 flex flex-col justify-between glow scan">
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+        <div>
+          <div class="flex items-center justify-between">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">bay · 03</div>
+            <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">empty</div>
+          </div>
+          <h3 class="display text-2xl mt-5 leading-tight">Cargo<br/>Pending</h3>
+        </div>
+        <div>
+          <div class="hairline mb-3"></div>
+          <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+            <span>// github</span>
+            <span class="gold">↗ view</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- skill rail -->
+    <div class="glass mt-8 p-6 scan relative">
+      <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)] mr-4">▌ instrument panel</div>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">C</span>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">Python</span>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">JavaScript</span>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">Java</span>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">Rust</span>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">Bash</span>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">Git</span>
+        <span class="mono text-xs text-[var(--ink-dim)] hover:text-[var(--gold)] transition-colors">Assembly</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— CONTACT / CONSOLE ——— -->
+<section id="contact" class="relative px-5 sm:px-10 py-24">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-baseline justify-between mb-3">
+      <div class="eyebrow">04 · ground control</div>
+      <div class="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)] hidden sm:block">link uplink panel</div>
+    </div>
+    <h2 class="display text-[clamp(2rem,5vw,3.5rem)] leading-tight max-w-3xl">
+      Open a channel — <span class="italic text-[var(--gold)]">somewhere out here</span>, I'm listening.
+    </h2>
+    <div class="hairline mt-10"></div>
+
+    <!-- console -->
+    <div class="glass mt-10 p-6 sm:p-8 relative scan">
+      <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+
+      <div class="flex items-center justify-between mb-6">
+        <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--gold)]">▌ comms console — endurance</div>
+        <div class="flex items-center gap-2 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" style="box-shadow:0 0 8px var(--gold)"></span>
+          online
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <a href="/cdn-cgi/l/email-protection#1366636376616b6a6953747e727a7f3d707c7e" class="panel-btn glow group">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3 7 9 6 9-6"/></svg>
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--ink-dim)]">channel · email</div>
+            <div class="mt-1 truncate text-[var(--ink)] group-hover:text-[var(--gold-hot)] transition-colors"><span class="__cf_email__" data-cfemail="f98c89899c8b818083b99e94989095d79a9694">upperxyz@gmail.com</span></div>
+          </div>
+          <span class="mono text-[var(--gold)] opacity-70 group-hover:opacity-100">↗</span>
+        </a>
+
+        <a href="https://github.com/teyt0eyz" target="_blank" rel="noopener" class="panel-btn glow group">
+          <span class="ico" aria-hidden="true">
+            <img src="assets/github.svg" alt="" width="20" height="20">
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--ink-dim)]">channel · github</div>
+            <div class="mt-1 truncate text-[var(--ink)] group-hover:text-[var(--gold-hot)] transition-colors">@teyt0eyz</div>
+          </div>
+          <span class="mono text-[var(--gold)] opacity-70 group-hover:opacity-100">↗</span>
+        </a>
+
+        <a href="https://www.linkedin.com/in/sirichon-thurata-6b49a13b2/" target="_blank" rel="noopener" class="panel-btn glow group">
+          <span class="ico" aria-hidden="true">
+            <img src="assets/linkedin.png" alt="" width="20" height="20">
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--ink-dim)]">channel · linkedin</div>
+            <div class="mt-1 truncate text-[var(--ink)] group-hover:text-[var(--gold-hot)] transition-colors">Sirichon Thurata</div>
+          </div>
+          <span class="mono text-[var(--gold)] opacity-70 group-hover:opacity-100">↗</span>
+        </a>
+
+        <a href="http://fastwork.co/user/teyt0eyz?source=web_marketplace_profile-menu_profile" target="_blank" rel="noopener" class="panel-btn glow group">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="1.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M11 12.5v2"/><path d="M13 12.5v2"/></svg>
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--ink-dim)]">channel · fastwork</div>
+            <div class="mt-1 truncate text-[var(--ink)] group-hover:text-[var(--gold-hot)] transition-colors">Sirichon Thurata</div>
+          </div>
+          <span class="mono text-[var(--gold)] opacity-70 group-hover:opacity-100">↗</span>
+        </a>
+
+        <button type="button" id="dc" class="panel-btn glow group text-left">
+          <span class="ico" aria-hidden="true">
+            <img src="assets/discord.svg" alt="" width="20" height="20">
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="mono text-[10px] uppercase tracking-[0.32em] text-[var(--ink-dim)]">channel · discord</div>
+            <div class="mt-1 truncate text-[var(--ink)] group-hover:text-[var(--gold-hot)] transition-colors" id="dcname">bxchi08</div>
+          </div>
+          <span class="mono text-[var(--gold)] opacity-70 group-hover:opacity-100" id="dccopy">copy</span>
+        </button>
+      </div>
+
+      <!-- console base readout -->
+      <div class="hairline mt-8 mb-5"></div>
+      <div class="grid sm:grid-cols-3 gap-4 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+        <div><span class="gold">▌ pwr</span> nominal</div>
+        <div><span class="gold">▌ link</span> stable · 0.42 c</div>
+        <div><span class="gold">▌ msg</span> always welcome</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— FOOTER ——— -->
+<footer class="relative px-5 sm:px-10 pb-10 pt-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="hairline mb-6"></div>
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">
+      <div>© <span id="yr">2026</span> · Sirichon Thurata · Endurance Crew Log</div>
+      <div class="flex items-center gap-4">
+        <span>Do not go gentle into that good night.</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" style="box-shadow:0 0 8px var(--gold)"></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // ——— Year ———
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // ——— UTC clock ———
+  function tick(){
+    const d = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    const t = pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())+' UTC';
+    const el = document.getElementById('clock'); if(el) el.textContent = t;
+    const em = document.getElementById('clock-m'); if(em) em.textContent = t;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ——— Sticky header scroll state ———
+  (function(){
+    const head = document.getElementById('sitehead');
+    if(!head) return;
+    const onScroll = () => {
+      if(window.scrollY > 12) head.classList.add('scrolled');
+      else head.classList.remove('scrolled');
+    };
+    onScroll();
+    addEventListener('scroll', onScroll, {passive:true});
+  })();
+
+  // ——— Mobile hamburger ———
+  (function(){
+    const btn = document.getElementById('hamb');
+    const nav = document.getElementById('mobilenav');
+    if(!btn || !nav) return;
+    const close = () => {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded','false');
+      btn.setAttribute('aria-label','open menu');
+    };
+    const open = () => {
+      nav.classList.add('open');
+      btn.setAttribute('aria-expanded','true');
+      btn.setAttribute('aria-label','close menu');
+    };
+    btn.addEventListener('click', () => {
+      const isOpen = nav.classList.contains('open');
+      if(isOpen) close(); else open();
+    });
+    // close on link tap
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
+    // close on resize to desktop
+    addEventListener('resize', () => { if(innerWidth >= 768) close(); });
+    // close on Esc
+    addEventListener('keydown', (e) => { if(e.key === 'Escape') close(); });
+  })();
+
+  // ——— Discord copy ———
+  const dc = document.getElementById('dc');
+  if(dc){
+    dc.addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText('bxchi08');
+        const lbl = document.getElementById('dccopy');
+        const prev = lbl.textContent;
+        lbl.textContent = 'copied ✓';
+        setTimeout(()=>{ lbl.textContent = prev; }, 1400);
+      }catch(e){}
+    });
+  }
+
+  // ——— Starfield ———
+  (function(){
+    const c = document.getElementById('stars');
+    const ctx = c.getContext('2d');
+    let w, h, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let stars = [], shooters = [];
+
+    function resize(){
+      w = c.width = innerWidth * dpr;
+      h = c.height = innerHeight * dpr;
+      c.style.width = innerWidth+'px';
+      c.style.height = innerHeight+'px';
+      // density scales with area
+      const count = Math.min(420, Math.floor((innerWidth*innerHeight)/3200));
+      stars = new Array(count).fill(0).map(makeStar);
+    }
+    function makeStar(){
+      const layer = Math.random() < 0.6 ? 0 : (Math.random() < 0.85 ? 1 : 2);
+      const sizes = [0.6, 1.1, 1.7];
+      const speeds = [0.015, 0.03, 0.05];
+      return {
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: sizes[layer] * dpr,
+        s: speeds[layer] * dpr,
+        a: Math.random(),
+        tw: 0.004 + Math.random()*0.012,
+        dir: Math.random() < 0.5 ? -1 : 1,
+        layer,
+      };
+    }
+    function maybeShooter(){
+      if(Math.random() < 0.004 && shooters.length < 2){
+        shooters.push({
+          x: Math.random()*w*0.6,
+          y: Math.random()*h*0.4,
+          vx: (3 + Math.random()*3) * dpr,
+          vy: (1 + Math.random()*1.5) * dpr,
+          life: 1,
+        });
+      }
+    }
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+
+      // stars
+      for(const st of stars){
+        st.a += st.tw * st.dir;
+        if(st.a > 1){ st.a = 1; st.dir = -1; }
+        if(st.a < 0.15){ st.a = 0.15; st.dir = 1; }
+        st.y += st.s; // gentle drift
+        if(st.y > h) { st.y = -2; st.x = Math.random()*w; }
+
+        const gold = st.layer === 2;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI*2);
+        ctx.fillStyle = gold
+          ? `rgba(107, 213, 245,${st.a*0.95})`
+          : `rgba(244,236,216,${st.a*0.9})`;
+        ctx.shadowBlur = gold ? 10*dpr : (st.layer===1 ? 4*dpr : 0);
+        ctx.shadowColor = gold ? 'rgba(107, 213, 245,0.8)' : 'rgba(244,236,216,0.6)';
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      // shooters
+      maybeShooter();
+      for(let i=shooters.length-1; i>=0; i--){
+        const s = shooters[i];
+        const tx = s.x - s.vx*16, ty = s.y - s.vy*16;
+        const grad = ctx.createLinearGradient(s.x, s.y, tx, ty);
+        grad.addColorStop(0, `rgba(138, 230, 255,${s.life})`);
+        grad.addColorStop(1, 'rgba(138, 230, 255,0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.2*dpr;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        s.x += s.vx; s.y += s.vy; s.life -= 0.012;
+        if(s.life <= 0 || s.x > w+50 || s.y > h+50) shooters.splice(i,1);
+      }
+
+      requestAnimationFrame(draw);
+    }
+    resize();
+    addEventListener('resize', resize);
+    draw();
+  })();
+
+  // ——— Cursor parallax on gargantua + grid (subtle) ———
+  (function(){
+    const garg = document.querySelector('.gargantua');
+    const tess = document.querySelector('.tess');
+    if(!garg) return;
+    let tx=0,ty=0, x=0,y=0;
+    addEventListener('mousemove', (e)=>{
+      const nx = (e.clientX / innerWidth - 0.5);
+      const ny = (e.clientY / innerHeight - 0.5);
+      tx = nx * 18; ty = ny * 18;
+    }, {passive:true});
+    function loop(){
+      x += (tx - x) * 0.06;
+      y += (ty - y) * 0.06;
+      garg.style.transform = `translate(${x}px, ${y}px)`;
+      if(tess) tess.style.backgroundPosition = `${-x*0.4}px ${-y*0.4}px, ${-x*0.4}px ${-y*0.4}px`;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+</script>
+</body>
+</html>
